@@ -1,0 +1,16 @@
+# Secrets & Environment Variables (JANGAN DI-COMMIT KE GIT)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+postman/*.local.postman_environment.json
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*.log
+.ipynb_checkpoints/
+scratch/
+dokum v1/
+data/raw/
+models/data_model_mlp_knn/

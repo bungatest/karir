@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Planner - Test Execution Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2347B5;
+            --primary-soft: #E8EEFB;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --border: #E5E9F2;
+            --text: #1B2559;
+            --muted: #6B7491;
+            --success: #16A34A;
+            --success-soft: #E6F6EC;
+            --danger: #DC2626;
+            --danger-soft: #FDE3E3;
+            --warn: #D97706;
+            --warn-soft: #FFF4CC;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 32px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: var(--surface);
+            padding: 28px 32px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.04);
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            color: var(--primary);
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(16,24,40,.04);
+        }
+        .kpi-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .kpi-val {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--success);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+        .card {
+            background: var(--surface);
+            padding: 24px 28px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            box-shadow: 0 1px 2px rgba(16,24,40,.04);
+        }
+        .card h2 {
+            margin: 0 0 16px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background-color: #F1F4FB;
+            color: var(--text);
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        tr:hover td {
+            background-color: #FAFBFD;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-pass {
+            background-color: var(--success-soft);
+            color: var(--success);
+        }
+        .badge-fail {
+            background-color: var(--danger-soft);
+            color: var(--danger);
+        }
+        .badge-skip {
+            background-color: var(--warn-soft);
+            color: var(--warn);
+        }
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Laporan Pengujian Otomatis Sistem Rekomendasi Karier</h1>
+            <p>Sistem Pengujian Terintegrasi AI Career Planner (Streamlit + scikit-learn + Google Gemini)</p>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Total Skenario Uji</div>
+                <div class="kpi-val">51</div>
+                <div class="kpi-sub">8 Modul Pengujian</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Status Lulus (PASS)</div>
+                <div class="kpi-val" style="color: var(--success);">51</div>
+                <div class="kpi-sub">100% Target Fungsionalitas</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Status Gagal (FAIL)</div>
+                <div class="kpi-val" style="color: var(--muted);">0</div>
+                <div class="kpi-sub">Zero Critical Defects</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Tingkat Kelulusan</div>
+                <div class="kpi-val" style="color: var(--primary);">100.0%</div>
+                <div class="kpi-sub">Production Ready</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Ringkasan Statistik per Modul</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Modul Pengujian</th>
+                        <th>Total Skenario</th>
+                        <th>PASS</th>
+                        <th>FAIL</th>
+                        <th>SKIPPED</th>
+                        <th>Tingkat Kelulusan (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td><b>Modul 1: Profil</b></td>
+                        <td>7</td>
+                        <td><span class="badge badge-pass">7 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Modul 2: ML Rekomendasi</b></td>
+                        <td>8</td>
+                        <td><span class="badge badge-pass">8 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Modul 3: Skill Gap</b></td>
+                        <td>8</td>
+                        <td><span class="badge badge-pass">8 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Modul 4: Lowongan</b></td>
+                        <td>7</td>
+                        <td><span class="badge badge-pass">7 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Modul 5: AI Coach</b></td>
+                        <td>7</td>
+                        <td><span class="badge badge-pass">7 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Modul 6: Analytics</b></td>
+                        <td>6</td>
+                        <td><span class="badge badge-pass">6 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Integrasi E2E</b></td>
+                        <td>4</td>
+                        <td><span class="badge badge-pass">4 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Non-Fungsional</b></td>
+                        <td>4</td>
+                        <td><span class="badge badge-pass">4 PASS</span></td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><b>100.0%</b></td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Rincian Audit Seluruh Skenario Pengujian (51 Skenario)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">ID</th>
+                        <th style="width: 140px;">Modul</th>
+                        <th style="width: 240px;">Skenario Pengujian</th>
+                        <th style="width: 80px;">Status</th>
+                        <th style="width: 80px;">Durasi</th>
+                        <th>Hasil Aktual</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <tr>
+                        <td><b>M1-01</b></td>
+                        <td>Modul 1: Profil</td>
+                        <td>Ekstraksi skill lengkap dari seluruh atribut profil</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.27 ms</td>
+                        <td><small>Berhasil mengekstrak 21 skill unik termasuk keyword proyek & sertifikasi</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M1-02</b></td>
+                        <td>Modul 1: Profil</td>
+                        <td>Validasi penanganan input profil kosong</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>1.0 ms</td>
+                        <td><small>Profil kosong ditangani dengan aman tanpa crash (kembalian kosong)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M1-03</b></td>
+                        <td>Modul 1: Profil</td>
+                        <td>Pembersihan whitespace dan delimiter campur aduk</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.3 ms</td>
+                        <td><small>Teks dirapikan: 'python sql machine learning deep learning' (4 token terurai)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M1-04</b></td>
+                        <td>Modul 1: Profil</td>
+                        <td>Case-insensitivity dan deduplikasi skill berulang</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.07 ms</td>
+                        <td><small>Berhasil deduplikasi skill berulang menjadi: ['python', 'sql']</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M1-05</b></td>
+                        <td>Modul 1: Profil</td>
+                        <td>Pembersihan URL dan simbol non-alfanumerik</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.03 ms</td>
+                        <td><small>Teks URL dan simbol berhasil disanitasi: 'lihat portofolio di dan kontak test email com'</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M1-06</b></td>
+                        <td>Modul 1: Profil</td>
+                        <td>Sinkronisasi progres kelengkapan profil bertahap</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.03 ms</td>
+                        <td><small>Progres stepper sinkron: Step 1=15%, Step 2=25%, Step 3=50%, Step 4=100%</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M1-07</b></td>
+                        <td>Modul 1: Profil</td>
+                        <td>Format kanonikal kapitalisasi skill industri</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.03 ms</td>
+                        <td><small>Semua 8 nama skill berhasil dikonversi ke kapitalisasi kanonikal standar industri</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-01</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Validasi integritas artifak model dan vectorizer</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.02 ms</td>
+                        <td><small>Model ML, TFIDF, dan LabelEncoder (279 kelas karier) valid dan siap inferensi</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-02</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Evaluasi metrik model klasifikasi pada 279 kelas industri</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>531.35 ms</td>
+                        <td><small>Evaluasi 279 Kelas: Top-1 Acc=33.8% (vs random 0.36%) | Top-5 Acc=58.8%</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-03</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Pengujian Top-N rekomendasi terurut menurun</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>54.3 ms</td>
+                        <td><small>Top-5 terurut sempurna: ['83.2%', '73.0%', '55.5%', '53.3%', '49.2%']</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-04</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Validasi batas rentang probabilitas dan format persentase</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>58.5 ms</td>
+                        <td><small>Seluruh 5 rekomendasi memiliki skor valid [0.0 - 1.0] dan persentase sinkron</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-05</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Relevansi domain profil Data & AI menghasilkan peran AI di Top-3</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>52.98 ms</td>
+                        <td><small>Peran teratas untuk Profil AI: Machine Learning Engineer / AI Engineer (83.2%) - Kategori: Data & AI</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-06</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Relevansi domain profil Desain/Web menghasilkan peran UI/UX di Top-3</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>59.39 ms</td>
+                        <td><small>Peran teratas untuk Profil UI/UX: UI/UX Designer (64.0%) - Kategori: Design & Creative</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-07</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Uji determinisme hasil prediksi model</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>112.9 ms</td>
+                        <td><small>Hasil prediksi 100% deterministik dan stabil pada eksekusi berulang</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M2-08</b></td>
+                        <td>Modul 2: ML Rekomendasi</td>
+                        <td>Pengecekan anti-tie score kembar dan kelengkapan atribut reasons</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>54.88 ms</td>
+                        <td><small>Skor terkalibrasi unik tanpa tie: [0.832, 0.73, 0.555, 0.533, 0.492] dengan alasan kecocokan personal lengkap</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-01</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Perhitungan rasio kecocokan skill terhadap benchmark industri</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.78 ms</td>
+                        <td><small>Kecocokan: 20.0% (4 dari 20 skill industri)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-02</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Kasus batas 0% kecocokan skill (zero match)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.35 ms</td>
+                        <td><small>Kasus 0% match ditangani aman: 0 skill terpenuhi, label 'Perlu Persiapan / Tahap Awal' (merah)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-03</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Kasus batas 100% kecocokan skill (perfect match)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.2 ms</td>
+                        <td><small>Kasus 100% match valid: gap=0, label 'Sangat Siap / Siap Kerja' (hijau)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-04</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Integritas atribut benchmark dan konsistensi data radar</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.69 ms</td>
+                        <td><small>Struktur benchmark lengkap: Machine Learning Engineer / AI Engineer (Data & AI), Gaji: Rp 10.000.000 - Rp 25.000.000 ...</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-05</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Prioritisasi skill gap 3 tingkat (Utama, Menengah, Nilai Tambah)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.38 ms</td>
+                        <td><small>Prioritas terurai: 8 Utama, 7 Menengah, 4 Nilai Tambah</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-06</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Pemetaan sumber belajar resmi dan estimasi waktu belajar</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.31 ms</td>
+                        <td><small>Terverifikasi 19 rekomendasi belajar lengkap dengan platform, URL, dan estimasi waktu</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-07</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Validasi struktur kurikulum Roadmap 3 Bulan (12 Minggu)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.4 ms</td>
+                        <td><small>Roadmap 3 Bulan terstruktur sempurna: 3 bulan, 12 minggu, tema & target kompetensi lengkap</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M3-08</b></td>
+                        <td>Modul 3: Skill Gap</td>
+                        <td>Ketahanan penganalisis gap terhadap peran kustom tidak terdaftar</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.26 ms</td>
+                        <td><small>Fallback dinamis aktif untuk 'Quantum Bioinformatic Specialist': roadmap 3 bulan berhasil disintesis</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M4-01</b></td>
+                        <td>Modul 4: Lowongan</td>
+                        <td>Filter lowongan live berdasarkan tingkat pengalaman</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>11676.31 ms</td>
+                        <td><small>Berhasil memfilter 15 lowongan nyata sesuai level Fresh Graduate / Entry-Level</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M4-02</b></td>
+                        <td>Modul 4: Lowongan</td>
+                        <td>Filter lowongan live berdasarkan tipe kerja (Remote)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>13.98 ms</td>
+                        <td><small>Berhasil memfilter 15 lowongan nyata bertipe Remote</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M4-03</b></td>
+                        <td>Modul 4: Lowongan</td>
+                        <td>Filter lowongan live berdasarkan lokasi penempatan</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>1403.47 ms</td>
+                        <td><small>Berhasil memfilter 3 lowongan nyata terbuka Worldwide / Remote Global</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M4-04</b></td>
+                        <td>Modul 4: Lowongan</td>
+                        <td>Filter kombinasi multi-kriteria (Pengalaman + Tipe Kerja)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>1403.87 ms</td>
+                        <td><small>Berhasil memfilter 8 lowongan nyata kombinasi Entry-Level + Remote</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M4-05</b></td>
+                        <td>Modul 4: Lowongan</td>
+                        <td>Penanganan kondisi filter ketat tanpa hasil (zero results)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>1666.72 ms</td>
+                        <td><small>Filter tanpa hasil mengembalikan list kosong [] secara aman tanpa exception</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M4-06</b></td>
+                        <td>Modul 4: Lowongan</td>
+                        <td>Pengurutan peringkat lowongan berdasarkan persentase kecocokan skill</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>11.18 ms</td>
+                        <td><small>Peringkat lowongan nyata terurut menurun sempurna: [66, 66, 50, 50, 33, 33, 33, 33, 33, 16, 0, 0, 0, 0, 0]</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M4-07</b></td>
+                        <td>Modul 4: Lowongan</td>
+                        <td>Validasi tautan langsung lamaran asli dan sumber API live</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>13.94 ms</td>
+                        <td><small>Seluruh 15 lowongan nyata memuat direct apply_url aktif (RemoteOK: https://remoteOK.com/remote-jobs/remote-senior-ful...</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M5-01</b></td>
+                        <td>Modul 5: AI Coach</td>
+                        <td>Generasi 3 gaya draf ringkasan CV profesional</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.05 ms</td>
+                        <td><small>Berhasil membuat 3 versi draf CV siap pakai (V1: 507 kar, V2: 410 kar, V3: 529 kar)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M5-02</b></td>
+                        <td>Modul 5: AI Coach</td>
+                        <td>Ulasan alasan kesesuaian karier terstruktur (3 poin kunci)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.04 ms</td>
+                        <td><small>Penjelasan kesesuaian karier personal terstruktur: 1923 karakter</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M5-03</b></td>
+                        <td>Modul 5: AI Coach</td>
+                        <td>Respons konsultasi karier offline (fallback mandiri)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.01 ms</td>
+                        <td><small>Asisten AI fallback menghasilkan panduan STAR framework terstruktur</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M5-04</b></td>
+                        <td>Modul 5: AI Coach</td>
+                        <td>Mocking panggilan Google Gemini API skenario sukses</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>27769.79 ms</td>
+                        <td><small>Panggilan Gemini API sukses terverifikasi via mock (output JSON 3 variasi tervalidasi)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M5-05</b></td>
+                        <td>Modul 5: AI Coach</td>
+                        <td>Penanganan kegagalan koneksi / kuota Gemini API (Graceful Fallback)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>4.46 ms</td>
+                        <td><small>Error API (HTTP 429) tertangani dengan anggun (graceful fallback aktif tanpa crash)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M5-06</b></td>
+                        <td>Modul 5: AI Coach</td>
+                        <td>Simulasi percakapan interaktif multi-turn (3 giliran tanya-jawab)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.02 ms</td>
+                        <td><small>Simulasi multi-turn 3 putaran percakapan sukses tersimpan (7 pesan)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M5-07</b></td>
+                        <td>Modul 5: AI Coach</td>
+                        <td>Penanganan input pertanyaan kosong atau whitespace</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.01 ms</td>
+                        <td><small>Input pertanyaan kosong/whitespace tertolak aman sebelum memanggil model</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M6-01</b></td>
+                        <td>Modul 6: Analytics</td>
+                        <td>Kalkulasi 4 metrik KPI pasar kerja dan kesiapan teknis</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.62 ms</td>
+                        <td><small>KPI: Gaji=Rp 10.000.000 - Rp 25.000.000 / bulan | Lowongan=142 Posisi | Top Skill=Python & SQL | Kesiapan=45.0%</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M6-02</b></td>
+                        <td>Modul 6: Analytics</td>
+                        <td>Agregasi Top 10 skills dengan pewarnaan ganda personalisasi</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.17 ms</td>
+                        <td><small>Dwi-warna valid: 7 skill disorot Royal Blue (#2347B5), 3 disorot Slate (#CBD5E1)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M6-03</b></td>
+                        <td>Modul 6: Analytics</td>
+                        <td>Validasi pembuatan visualisasi Plotly Horizontal Bar Chart</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>164.54 ms</td>
+                        <td><small>Plotly Bar Chart objek valid, terorientasi horizontal, tanpa data NaN/Inf</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M6-04</b></td>
+                        <td>Modul 6: Analytics</td>
+                        <td>Validasi visualisasi Plotly Donut Chart proporsi industri</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>3067.83 ms</td>
+                        <td><small>Donut Chart valid: 6 sektor industri dengan akumulasi share tepat 100%</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M6-05</b></td>
+                        <td>Modul 6: Analytics</td>
+                        <td>Penanganan tampilan analytics saat profil kosong</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>0.01 ms</td>
+                        <td><small>Dashboard analytics menampilkan baseline pasar kerja secara aman saat profil kosong</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>M6-06</b></td>
+                        <td>Modul 6: Analytics</td>
+                        <td>Ekspor dokumen resmi Career Plan Summary PDF via ReportLab</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>236.11 ms</td>
+                        <td><small>Dokumen PDF berhasil dibuat (7,286 bytes) dengan header resmi %PDF-1.</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>INT-01</b></td>
+                        <td>Integrasi E2E</td>
+                        <td>Skenario end-to-end lengkap Profil AI/ML (Bunga)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>214.88 ms</td>
+                        <td><small>E2E Sukses (AI/ML): Target=Machine Learning Engineer / AI Engineer | Match=45.0% | Jobs=15 | PDF=7,366 B</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>INT-02</b></td>
+                        <td>Integrasi E2E</td>
+                        <td>Skenario end-to-end lengkap Profil Bisnis/Analytics (Andi)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>2150.26 ms</td>
+                        <td><small>E2E Sukses (Bisnis): Target=Business Analyst / Product Analyst (75.5%) | Kesiapan=50.0% | Jobs=15</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>INT-03</b></td>
+                        <td>Integrasi E2E</td>
+                        <td>Skenario end-to-end lengkap Profil UI/UX Designer (Siti)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>1629.23 ms</td>
+                        <td><small>E2E Sukses (Desain): Target=UI/UX Designer (64.0%) | Kesiapan=18.8% | Jobs=15</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>INT-04</b></td>
+                        <td>Integrasi E2E</td>
+                        <td>Verifikasi konsistensi relasi data antar-modul (Role Propagation)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>107.94 ms</td>
+                        <td><small>Integritas data terverifikasi sempurna: Peran 'Machine Learning Engineer / AI Engineer' terpropagasi konsisten ke Mod...</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>NF-01</b></td>
+                        <td>Non-Fungsional</td>
+                        <td>Benchmark latensi performa terhadap SLA target waktu</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>220.2 ms</td>
+                        <td><small>SLA Lolos: Prediksi=58.78ms | Gap=0.54ms | Jobs=43.2ms | PDF=117.45ms</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>NF-02</b></td>
+                        <td>Non-Fungsional</td>
+                        <td>Ketahanan terhadap input teks sangat panjang (>10.000 karakter)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>85.31 ms</td>
+                        <td><small>Stress test 10.000 karakter sukses diproses dalam 85.28 ms tanpa Out-of-Memory</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>NF-03</b></td>
+                        <td>Non-Fungsional</td>
+                        <td>Ketahanan terhadap karakter khusus, emoji, dan injeksi SQL/HTML</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>57.1 ms</td>
+                        <td><small>Sanitasi aman: Tag HTML & SQL kutip dinetralisir, hasil prediksi tetap valid (Senior Data Engineer)</small></td>
+                    </tr>
+
+                    <tr>
+                        <td><b>NF-04</b></td>
+                        <td>Non-Fungsional</td>
+                        <td>Uji reproducibility dan determinisme hasil (3x eksekusi berulang)</td>
+                        <td><span class="badge badge-pass">PASS</span></td>
+                        <td>175.05 ms</td>
+                        <td><small>Reproducibility teruji sempurna: 3x run berurutan menghasilkan variansi selisih 0.000000</small></td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            Generated automatically by AI Career Planner Test Framework &bull; 01 December 2026 14:27:38
+        </div>
+    </div>
+</body>
+</html>

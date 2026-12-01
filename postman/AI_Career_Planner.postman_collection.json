@@ -1,0 +1,670 @@
+{
+  "info": {
+    "_postman_id": "a1c4e3r0-9841-40e5-b101-202612010001",
+    "name": "AI Career Planner - Live API Testing Collection",
+    "description": "Koleksi Postman resmi untuk menguji seluruh API eksternal yang digunakan AI Career Planner: Google Gemini AI (penjelasan karier, draf CV, career coach) serta portal lowongan kerja real-time (Kalibrr, Glints, LinkedIn, Jobicy, RemoteOK, Arbeitnow) dan pengecekan status portal terproteksi (JobStreet, Indeed, Glassdoor).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "job_keyword",
+      "value": "Machine Learning",
+      "type": "string"
+    },
+    {
+      "key": "job_location",
+      "value": "Indonesia",
+      "type": "string"
+    },
+    {
+      "key": "target_role",
+      "value": "Machine Learning Engineer / AI Engineer",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Google Gemini AI API",
+      "description": "Pengujian endpoint Google Gemini API untuk fitur AI Career Coach, penjelasan kesesuaian karier, dan draf ringkasan CV.",
+      "item": [
+        {
+          "name": "Gemini - Penjelasan Karier Personal (gemini-3.1-flash-lite-preview)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Respons memiliki kandidat teks dari Gemini', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('candidates');",
+                  "    pm.expect(jsonData.candidates.length).to.be.above(0);",
+                  "    var text = jsonData.candidates[0].content.parts[0].text;",
+                  "    pm.expect(text.length).to.be.above(20);",
+                  "});",
+                  "pm.test('Waktu respons di bawah 15 detik', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(15000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Sebagai Senior AI Career Coach, jelaskan dalam 3 kalimat Bahasa Indonesia mengapa profil mahasiswa Teknik Informatika dengan proyek RAG Chatbot (Python, FastAPI, LangChain) sangat cocok untuk karier sebagai {{target_role}}.\"\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key={{gemini_api_key}}",
+              "protocol": "https",
+              "host": [
+                "generativelanguage",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1beta",
+                "models",
+                "gemini-3.1-flash-lite-preview:generateContent"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{gemini_api_key}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gemini - AI Career Coach & Draf CV (gemini-3.1-flash-lite-preview)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Draf CV & saran coach tidak kosong', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    var text = jsonData.candidates[0].content.parts[0].text;",
+                  "    pm.expect(text.trim().length).to.be.above(30);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Buat 1 paragraf ringkasan profil CV ATS-friendly dalam Bahasa Indonesia untuk posisi {{target_role}} dengan keahlian Python, SQL, Machine Learning, FastAPI, dan Docker.\"\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key={{gemini_api_key}}",
+              "protocol": "https",
+              "host": [
+                "generativelanguage",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1beta",
+                "models",
+                "gemini-3.1-flash-lite-preview:generateContent"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{gemini_api_key}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gemini - Model Cadangan & Cek Kuota (gemini-3-flash-preview)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK atau 429 Quota Free Tier terdeteksi dengan benar', function () {",
+                  "    pm.expect([200, 429]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Jawab 1 kalimat: Apa 3 skill terpenting untuk {{target_role}}?\"\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={{gemini_api_key}}",
+              "protocol": "https",
+              "host": [
+                "generativelanguage",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1beta",
+                "models",
+                "gemini-3-flash-preview:generateContent"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{gemini_api_key}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Portal Lowongan Indonesia & Regional (Live)",
+      "description": "Endpoint real-time yang digunakan modul Lowongan Terfilter untuk mengambil lowongan aktif di Indonesia dan Asia Tenggara.",
+      "item": [
+        {
+          "name": "Kalibrr - Live Job Board Search API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('JSON Kalibrr memiliki array jobs', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('jobs');",
+                  "    pm.expect(jsonData.jobs).to.be.an('array');",
+                  "    if (jsonData.jobs.length > 0) {",
+                  "        pm.expect(jsonData.jobs[0]).to.have.property('id');",
+                  "        pm.expect(jsonData.jobs[0]).to.have.property('name');",
+                  "        pm.expect(jsonData.jobs[0]).to.have.property('company_name');",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://www.kalibrr.com/kjs/job_board/search?limit=25&offset=0&text={{job_keyword}}",
+              "protocol": "https",
+              "host": [
+                "www",
+                "kalibrr",
+                "com"
+              ],
+              "path": [
+                "kjs",
+                "job_board",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "25"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                },
+                {
+                  "key": "text",
+                  "value": "{{job_keyword}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Glints Indonesia - Live Job Explorer (__NEXT_DATA__)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Halaman memuat payload JSON __NEXT_DATA__', function () {",
+                  "    var body = pm.response.text();",
+                  "    pm.expect(body).to.include('__NEXT_DATA__');",
+                  "    pm.expect(body).to.include('workArrangementOption');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "id-ID,id;q=0.9,en;q=0.8"
+              }
+            ],
+            "url": {
+              "raw": "https://glints.com/id/opportunities/jobs/explore?keyword={{job_keyword}}&country=ID",
+              "protocol": "https",
+              "host": [
+                "glints",
+                "com"
+              ],
+              "path": [
+                "id",
+                "opportunities",
+                "jobs",
+                "explore"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "{{job_keyword}}"
+                },
+                {
+                  "key": "country",
+                  "value": "ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "LinkedIn - Guest Job Postings Search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code 200 OK (atau 429 jika rate limit sementara)', function () {",
+                  "    pm.expect([200, 429]).to.include(pm.response.code);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Respons memuat kartu lowongan LinkedIn', function () {",
+                  "        pm.expect(pm.response.text()).to.include('job-search-card');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+              }
+            ],
+            "url": {
+              "raw": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords={{job_keyword}}&location={{job_location}}&start=0",
+              "protocol": "https",
+              "host": [
+                "www",
+                "linkedin",
+                "com"
+              ],
+              "path": [
+                "jobs-guest",
+                "jobs",
+                "api",
+                "seeMoreJobPostings",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "keywords",
+                  "value": "{{job_keyword}}"
+                },
+                {
+                  "key": "location",
+                  "value": "{{job_location}}"
+                },
+                {
+                  "key": "start",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Portal Lowongan Remote Global (Live)",
+      "description": "Endpoint real-time global untuk peluang kerja Remote Worldwide.",
+      "item": [
+        {
+          "name": "Jobicy - Remote Jobs API v2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('JSON Jobicy memiliki array jobs', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('jobs');",
+                  "    pm.expect(jsonData.jobs.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "AICareerPlanner/2.0"
+              }
+            ],
+            "url": {
+              "raw": "https://jobicy.com/api/v2/remote-jobs?count=50",
+              "protocol": "https",
+              "host": [
+                "jobicy",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "remote-jobs"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "RemoteOK - Live Remote Jobs API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Respons berupa array lowongan RemoteOK', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    pm.expect(jsonData.length).to.be.above(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "AICareerPlanner/2.0"
+              }
+            ],
+            "url": {
+              "raw": "https://remoteok.com/api",
+              "protocol": "https",
+              "host": [
+                "remoteok",
+                "com"
+              ],
+              "path": [
+                "api"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Arbeitnow - Global Job Board API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('JSON Arbeitnow memiliki array data', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('data');",
+                  "    pm.expect(jsonData.data.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "AICareerPlanner/2.0"
+              }
+            ],
+            "url": {
+              "raw": "https://www.arbeitnow.com/api/job-board-api",
+              "protocol": "https",
+              "host": [
+                "www",
+                "arbeitnow",
+                "com"
+              ],
+              "path": [
+                "api",
+                "job-board-api"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Portal Terproteksi Anti-Bot (Status Check)",
+      "description": "Pengecekan status HTTP untuk JobStreet, Indeed, dan Glassdoor yang memblokir akses API otomatis (HTTP 403) sehingga di aplikasi diarahkan melalui tautan pencarian langsung.",
+      "item": [
+        {
+          "name": "JobStreet ID - Status Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code tercatat (200 atau 403 Anti-Bot)', function () {",
+                  "    pm.expect([200, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+              }
+            ],
+            "url": {
+              "raw": "https://id.jobstreet.com/api/jobsearch/v5/search?siteKey=ID-Main&keywords={{job_keyword}}&pageSize=10",
+              "protocol": "https",
+              "host": [
+                "id",
+                "jobstreet",
+                "com"
+              ],
+              "path": [
+                "api",
+                "jobsearch",
+                "v5",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "siteKey",
+                  "value": "ID-Main"
+                },
+                {
+                  "key": "keywords",
+                  "value": "{{job_keyword}}"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Indeed ID - Status Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code tercatat (200 atau 403 Anti-Bot)', function () {",
+                  "    pm.expect([200, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+              }
+            ],
+            "url": {
+              "raw": "https://id.indeed.com/jobs?q={{job_keyword}}&l={{job_location}}",
+              "protocol": "https",
+              "host": [
+                "id",
+                "indeed",
+                "com"
+              ],
+              "path": [
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{job_keyword}}"
+                },
+                {
+                  "key": "l",
+                  "value": "{{job_location}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Glassdoor - Status Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code tercatat (200 atau 403 Anti-Bot)', function () {",
+                  "    pm.expect([200, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+              }
+            ],
+            "url": {
+              "raw": "https://www.glassdoor.com/Job/indonesia-data-analyst-jobs-SRCH_IL.0,9_IN113_KO10,22.htm",
+              "protocol": "https",
+              "host": [
+                "www",
+                "glassdoor",
+                "com"
+              ],
+              "path": [
+                "Job",
+                "indonesia-data-analyst-jobs-SRCH_IL.0,9_IN113_KO10,22.htm"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
